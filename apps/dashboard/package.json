@@ -1,0 +1,14 @@
+{
+    "name": "dashboard",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "echo 'Starting dashboard dev server...'",
+        "build": "echo 'Building dashboard...'"
+    },
+    "dependencies": {
+        "next": "15.0.0",
+        "react": "18.2.0",
+        "react-dom": "18.2.0"
+    }
+}

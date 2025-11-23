@@ -1,0 +1,10 @@
+{
+    "name": "@laurio/ui",
+    "version": "1.0.0",
+    "private": true,
+    "main": "./index.ts",
+    "types": "./index.ts",
+    "dependencies": {
+        "tamagui": "^1.0.0"
+    }
+}
