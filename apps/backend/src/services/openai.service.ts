@@ -1,14 +1,14 @@
 import OpenAI from 'openai';
+import { evaluateActionMock } from './openai.mock';
 
-const apiKey = process.env.OPENAI_API_KEY!;
+const apiKey = process.env.OPENAI_API_KEY;
+const USE_MOCK = !apiKey || apiKey === 'your_openai_api_key';
 
-if (!apiKey) {
-    throw new Error('Missing OpenAI API key');
+if (USE_MOCK) {
+    console.log('⚠️  OpenAI API key not configured. Using mock AI service.');
 }
 
-export const openai = new OpenAI({
-    apiKey,
-});
+const openai = apiKey ? new OpenAI({ apiKey }) : null;
 
 export async function evaluateAction(params: {
     actionType: string;
@@ -22,6 +22,12 @@ export async function evaluateAction(params: {
     detectedIssue?: string;
     suggestedImprovement?: string;
 }> {
+    // Use mock if no API key
+    if (USE_MOCK || !openai) {
+        console.log('🎭 Using mock AI evaluation');
+        return evaluateActionMock(params);
+    }
+
     const { actionType, userInput, context, rubric } = params;
 
     const prompt = `

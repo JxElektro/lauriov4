@@ -1,11 +1,21 @@
 import { Request, Response } from 'express';
-import { supabase } from '../services/supabase.service';
+import { supabase, mockDb } from '../services/supabase.service';
+
+const USE_MOCK = !supabase;
 
 export async function getMissions(req: Request, res: Response) {
     try {
         const { level, difficulty } = req.query;
 
-        let query = supabase
+        if (USE_MOCK) {
+            const missions = await mockDb.getMissions({
+                level: level as string,
+                difficulty: difficulty as string,
+            });
+            return res.json(missions);
+        }
+
+        let query = supabase!
             .from('missions')
             .select('*')
             .eq('is_active', true)
@@ -37,8 +47,34 @@ export async function startMission(req: Request, res: Response) {
             return res.status(400).json({ error: 'userId is required' });
         }
 
-        // Check if mission exists
-        const { data: mission, error: missionError } = await supabase
+        if (USE_MOCK) {
+            const mission = await mockDb.getMissionById(missionId);
+            if (!mission) {
+                return res.status(404).json({ error: 'Mission not found' });
+            }
+
+            const existing = await mockDb.getUserMission(userId, missionId);
+            if (existing) {
+                return res.json({
+                    userMissionId: existing.id,
+                    missionConfig: mission.config,
+                    message: 'Mission already started',
+                });
+            }
+
+            const userMission = await mockDb.createUserMission({
+                user_id: userId,
+                mission_id: missionId,
+            });
+
+            return res.json({
+                userMissionId: userMission.id,
+                missionConfig: mission.config,
+            });
+        }
+
+        // Supabase implementation
+        const { data: mission, error: missionError } = await supabase!
             .from('missions')
             .select('*')
             .eq('id', missionId)
@@ -48,8 +84,7 @@ export async function startMission(req: Request, res: Response) {
             return res.status(404).json({ error: 'Mission not found' });
         }
 
-        // Check if user already started this mission
-        const { data: existing } = await supabase
+        const { data: existing } = await supabase!
             .from('user_missions')
             .select('*')
             .eq('user_id', userId)
@@ -64,8 +99,7 @@ export async function startMission(req: Request, res: Response) {
             });
         }
 
-        // Create user mission
-        const { data: userMission, error: createError } = await supabase
+        const { data: userMission, error: createError } = await supabase!
             .from('user_missions')
             .insert({
                 user_id: userId,
@@ -92,8 +126,29 @@ export async function submitMissionStep(req: Request, res: Response) {
         const { id: userMissionId } = req.params;
         const { userInput, score } = req.body;
 
-        // Get current mission state
-        const { data: userMission, error: fetchError } = await supabase
+        if (USE_MOCK) {
+            const userMission = await mockDb.updateUserMission(userMissionId, {
+                step_scores: [{ step: 0, score, timestamp: new Date().toISOString() }],
+                score_average: score,
+                current_step_index: 1,
+                status: 'completed',
+                completed_at: new Date().toISOString(),
+                last_activity_at: new Date().toISOString(),
+            });
+
+            if (!userMission) {
+                return res.status(404).json({ error: 'User mission not found' });
+            }
+
+            return res.json({
+                success: true,
+                userMission,
+                scoreAverage: score,
+            });
+        }
+
+        // Supabase implementation
+        const { data: userMission, error: fetchError } = await supabase!
             .from('user_missions')
             .select('*')
             .eq('id', userMissionId)
@@ -103,7 +158,6 @@ export async function submitMissionStep(req: Request, res: Response) {
             return res.status(404).json({ error: 'User mission not found' });
         }
 
-        // Add score to step_scores
         const stepScores = userMission.step_scores || [];
         stepScores.push({
             step: userMission.current_step_index,
@@ -111,18 +165,16 @@ export async function submitMissionStep(req: Request, res: Response) {
             timestamp: new Date().toISOString(),
         });
 
-        // Calculate average
         const scoreAverage =
             stepScores.reduce((sum: number, s: any) => sum + s.score, 0) / stepScores.length;
 
-        // Update user mission
-        const { data: updated, error: updateError } = await supabase
+        const { data: updated, error: updateError } = await supabase!
             .from('user_missions')
             .update({
                 step_scores: stepScores,
                 score_average: scoreAverage,
                 current_step_index: userMission.current_step_index + 1,
-                status: 'completed', // For MVP, we only have 1 step
+                status: 'completed',
                 completed_at: new Date().toISOString(),
                 last_activity_at: new Date().toISOString(),
             })
@@ -131,8 +183,6 @@ export async function submitMissionStep(req: Request, res: Response) {
             .single();
 
         if (updateError) throw updateError;
-
-        // Award XP (TODO: update user profile)
 
         res.json({
             success: true,
