@@ -21,7 +21,7 @@ export default function ProfileScreen() {
 
             <View style={styles.statsContainer}>
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>0</Text>
+                    <Text style={styles.statValue}>{user?.xp || 0}</Text>
                     <Text style={styles.statLabel}>XP</Text>
                 </View>
                 <View style={styles.statDivider} />
@@ -31,9 +31,25 @@ export default function ProfileScreen() {
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>0</Text>
+                    <Text style={styles.statValue}>1</Text>
                     <Text style={styles.statLabel}>Streak</Text>
                 </View>
+            </View>
+
+            <View style={styles.progressSection}>
+                <View style={styles.progressHeader}>
+                    <Text style={styles.progressLabel}>Level Progress</Text>
+                    <Text style={styles.progressValue}>{(user?.xp || 0) % 1000} / 1000 XP</Text>
+                </View>
+                <View style={styles.progressBarBg}>
+                    <View
+                        style={[
+                            styles.progressBarFill,
+                            { width: `${Math.min(100, ((user?.xp || 0) % 1000) / 10)}%` }
+                        ]}
+                    />
+                </View>
+                <Text style={styles.nextLevel}>Next Level: Junior</Text>
             </View>
 
             <View style={styles.section}>
@@ -108,6 +124,43 @@ const styles = StyleSheet.create({
     statDivider: {
         width: 1,
         backgroundColor: theme.colors.neutral[200],
+    },
+    progressSection: {
+        backgroundColor: theme.colors.surface,
+        marginTop: theme.spacing.md,
+        padding: theme.spacing.lg,
+        ...theme.shadows.sm,
+    },
+    progressHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: theme.spacing.sm,
+    },
+    progressLabel: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: theme.colors.text.primary,
+    },
+    progressValue: {
+        fontSize: 14,
+        color: theme.colors.text.secondary,
+    },
+    progressBarBg: {
+        height: 8,
+        backgroundColor: theme.colors.neutral[200],
+        borderRadius: 4,
+        marginBottom: theme.spacing.sm,
+        overflow: 'hidden',
+    },
+    progressBarFill: {
+        height: '100%',
+        backgroundColor: theme.colors.primary[500],
+        borderRadius: 4,
+    },
+    nextLevel: {
+        fontSize: 12,
+        color: theme.colors.text.secondary,
+        textAlign: 'right',
     },
     section: {
         marginTop: theme.spacing.xl,

@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { theme } from '@laurio/shared/src/theme';
 import type { Mission, UserMission } from '@laurio/shared';
 import EmailReplyMission from '@/components/missions/EmailReplyMission';
+import MissionSuccessScreen from '@/components/missions/MissionSuccessScreen';
 
 export default function MissionDetailScreen() {
     const { id } = useLocalSearchParams();
@@ -71,17 +72,32 @@ export default function MissionDetailScreen() {
         );
     }
 
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [lastScore, setLastScore] = useState(0);
+
     // If mission is active, show the gameplay interface
     if (activeUserMission) {
         return (
-            <EmailReplyMission
-                mission={mission}
-                userMission={activeUserMission}
-                onComplete={() => {
-                    Alert.alert('Mission Completed!', 'Great job!');
-                    router.back();
-                }}
-            />
+            <>
+                <EmailReplyMission
+                    mission={mission}
+                    userMission={activeUserMission}
+                    onComplete={(score) => {
+                        setLastScore(score);
+                        setShowSuccess(true);
+                        setActiveUserMission(null); // Exit gameplay mode
+                    }}
+                />
+                <MissionSuccessScreen
+                    visible={showSuccess}
+                    score={lastScore}
+                    xpEarned={mission.xp_reward}
+                    onClose={() => {
+                        setShowSuccess(false);
+                        router.back();
+                    }}
+                />
+            </>
         );
     }
 

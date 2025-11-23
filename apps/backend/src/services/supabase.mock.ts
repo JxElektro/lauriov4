@@ -40,10 +40,10 @@ function initializeMockData() {
         ],
     };
 
-    const mission: Mission = {
+    const mission1: Mission = {
         id: 'mission_001',
-        title: 'Primer día: Responder correo de bienvenida',
-        description: 'Tu jefe te ha enviado un correo de bienvenida a la empresa. Debes responder de manera profesional confirmando tu asistencia a la reunión de orientación.',
+        title: 'Día 1: Correo de Bienvenida',
+        description: 'Tu jefe te ha enviado un correo de bienvenida. Responde confirmando tu asistencia a la reunión de orientación.',
         role_level: 'intern',
         difficulty: 'easy',
         config: missionConfig,
@@ -53,8 +53,67 @@ function initializeMockData() {
         is_active: true,
         created_at: new Date().toISOString(),
     };
+    mockData.missions.set(mission1.id, mission1);
 
-    mockData.missions.set(mission.id, mission);
+    const mission2: Mission = {
+        id: 'mission_002',
+        title: 'Día 2: Solicitud Urgente',
+        description: 'Un cliente está molesto por un retraso. Redacta una respuesta empática y profesional para calmar la situación.',
+        role_level: 'intern',
+        difficulty: 'medium',
+        config: {
+            initial_state: {
+                mail: [{
+                    id: 'm2',
+                    from: 'cliente@empresa.com',
+                    subject: 'URGENTE: ¿Dónde está mi pedido?',
+                    body: 'Llevo esperando 3 días y nadie me contesta. Necesito una solución YA o cancelo el contrato.',
+                }] as Array<{ id: string; from: string; subject: string; body: string }>,
+            },
+            steps: [{
+                id: 'step_1',
+                instruction: 'Responde al cliente calmando la situación',
+                trigger: { type: 'email_reply', expectedRecipient: 'cliente@empresa.com' },
+                rubric: 'Evalúa: 1) Empatía, 2) Disculpa profesional (sin admitir culpa legal), 3) Solución propuesta, 4) Tono calmado',
+            }],
+        },
+        xp_reward: 150,
+        energy_cost: 15,
+        order_index: 2,
+        is_active: true,
+        created_at: new Date().toISOString(),
+    };
+    mockData.missions.set(mission2.id, mission2);
+
+    const mission3: Mission = {
+        id: 'mission_003',
+        title: 'Día 3: Reporte de Avance',
+        description: 'Tu supervisor pide un breve reporte de tus actividades de la semana. Sé conciso y resalta tus logros.',
+        role_level: 'intern',
+        difficulty: 'hard',
+        config: {
+            initial_state: {
+                mail: [{
+                    id: 'm3',
+                    from: 'supervisor@laurio.corp',
+                    subject: 'Update semanal',
+                    body: 'Hola, por favor envíame un resumen de lo que has avanzado esta semana antes de las 5 PM.',
+                }] as Array<{ id: string; from: string; subject: string; body: string }>,
+            },
+            steps: [{
+                id: 'step_1',
+                instruction: 'Envía el reporte semanal',
+                trigger: { type: 'email_reply', expectedRecipient: 'supervisor@laurio.corp' },
+                rubric: 'Evalúa: 1) Estructura clara (bullet points), 2) Logros concretos, 3) Bloqueos identificados, 4) Brevedad',
+            }],
+        },
+        xp_reward: 200,
+        energy_cost: 20,
+        order_index: 3,
+        is_active: true,
+        created_at: new Date().toISOString(),
+    };
+    mockData.missions.set(mission3.id, mission3);
 
     // Sample profile
     const profile: Profile = {

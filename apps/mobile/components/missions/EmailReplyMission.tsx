@@ -8,7 +8,7 @@ import type { Mission, UserMission } from '@laurio/shared';
 interface Props {
     mission: Mission;
     userMission: UserMission;
-    onComplete: () => void;
+    onComplete: (score: number) => void;
 }
 
 export default function EmailReplyMission({ mission, userMission, onComplete }: Props) {
@@ -133,7 +133,7 @@ export default function EmailReplyMission({ mission, userMission, onComplete }: 
                             onPress={() => {
                                 setFeedback(null);
                                 if (feedback?.passed) {
-                                    onComplete();
+                                    onComplete(feedback.score);
                                 }
                             }}
                         >
