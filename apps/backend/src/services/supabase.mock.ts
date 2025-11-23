@@ -3,7 +3,7 @@
  * In-memory database for development without Supabase
  */
 
-import type { Profile, Mission, UserMission, AiEvaluation, MissionConfig } from '@laurio/shared';
+import type { Profile, Mission, UserMission, AiEvaluation, MissionConfig, ShopItem, InventoryItem } from '@laurio/shared';
 
 // In-memory storage
 const mockData = {
@@ -11,6 +11,8 @@ const mockData = {
     missions: new Map<string, Mission>(),
     userMissions: new Map<string, UserMission>(),
     aiEvaluations: [] as AiEvaluation[],
+    shopItems: new Map<string, ShopItem>(),
+    inventory: new Map<string, InventoryItem>(),
 };
 
 // Initialize with sample data
@@ -48,6 +50,7 @@ function initializeMockData() {
         difficulty: 'easy',
         config: missionConfig,
         xp_reward: 100,
+        coin_reward: 50,
         energy_cost: 10,
         order_index: 1,
         is_active: true,
@@ -78,6 +81,7 @@ function initializeMockData() {
             }],
         },
         xp_reward: 150,
+        coin_reward: 75,
         energy_cost: 15,
         order_index: 2,
         is_active: true,
@@ -108,12 +112,48 @@ function initializeMockData() {
             }],
         },
         xp_reward: 200,
+        coin_reward: 100,
         energy_cost: 20,
         order_index: 3,
         is_active: true,
         created_at: new Date().toISOString(),
     };
     mockData.missions.set(mission3.id, mission3);
+
+    // Sample Shop Items
+    const items: ShopItem[] = [
+        {
+            id: 'item_coffee',
+            name: 'Espresso Doble',
+            description: 'Recupera 20 de energía instantáneamente.',
+            type: 'consumable',
+            effect: { type: 'energy_restore', value: 20 },
+            price: 50,
+            icon: '☕',
+            is_available: true,
+        },
+        {
+            id: 'item_suit',
+            name: 'Traje Formal',
+            description: 'Aumenta la ganancia de XP en un 10%.',
+            type: 'equipment',
+            effect: { type: 'xp_boost', value: 10 },
+            price: 500,
+            icon: '👔',
+            is_available: true,
+        },
+        {
+            id: 'item_plant',
+            name: 'Planta de Escritorio',
+            description: 'Una pequeña suculenta para alegrar tu día.',
+            type: 'decoration',
+            price: 100,
+            icon: '🌵',
+            is_available: true,
+        },
+    ];
+
+    items.forEach(item => mockData.shopItems.set(item.id, item));
 
     // Sample profile
     const profile: Profile = {
@@ -123,6 +163,7 @@ function initializeMockData() {
         full_name: 'Usuario Demo',
         level: 'intern',
         xp: 0,
+        coins: 100, // Starting coins
         energy: 100,
         current_streak: 0,
         preferred_npc_tone: 'encouraging',
@@ -205,5 +246,40 @@ export const mockDb = {
     // Profiles
     async getProfile(userId: string) {
         return mockData.profiles.get(userId) || null;
+    },
+
+    // Shop & Inventory
+    async getShopItems() {
+        return Array.from(mockData.shopItems.values());
+    },
+
+    async getInventory(userId: string) {
+        return Array.from(mockData.inventory.values()).filter(i => i.user_id === userId);
+    },
+
+    async buyItem(userId: string, itemId: string) {
+        const profile = mockData.profiles.get(userId);
+        const item = mockData.shopItems.get(itemId);
+
+        if (!profile || !item) throw new Error('User or Item not found');
+        if (profile.coins < item.price) throw new Error('Insufficient coins');
+
+        // Deduct coins
+        profile.coins -= item.price;
+        mockData.profiles.set(userId, profile);
+
+        // Add to inventory
+        const inventoryItem: InventoryItem = {
+            id: `inv_${Date.now()}`,
+            user_id: userId,
+            item_id: itemId,
+            quantity: 1,
+            is_equipped: false,
+            acquired_at: new Date().toISOString(),
+        };
+
+        mockData.inventory.set(inventoryItem.id, inventoryItem);
+
+        return { success: true, newBalance: profile.coins, item: inventoryItem };
     },
 };

@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { theme } from '@laurio/shared/src/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Mission } from '@laurio/shared';
+import OnboardingScreen from '@/components/OnboardingScreen';
 
 export default function MissionsScreen() {
     const router = useRouter();
@@ -17,6 +18,23 @@ export default function MissionsScreen() {
             return res.data;
         },
     });
+
+    const [showOnboarding, setShowOnboarding] = React.useState(false);
+
+    React.useEffect(() => {
+        // Check if it's the first time (mock logic for now)
+        // In real app, check AsyncStorage or user profile flag
+        if (missions && missions.length > 0) {
+            // Simple check: if user has 0 XP, show onboarding
+            // We'd need user context here, but let's just show it once per session for demo
+            // Or better, use a local state that defaults to true if we want to force it for the demo
+            // Let's use a simple "hasSeenOnboarding" in memory for this session
+            if (!(global as any).hasSeenOnboarding) {
+                setShowOnboarding(true);
+                (global as any).hasSeenOnboarding = true;
+            }
+        }
+    }, [missions]);
 
     const handleMissionPress = (missionId: string) => {
         router.push(`/mission/${missionId}`);
@@ -66,6 +84,11 @@ export default function MissionsScreen() {
                         </View>
                     ) : null
                 }
+            />
+
+            <OnboardingScreen
+                visible={showOnboarding}
+                onComplete={() => setShowOnboarding(false)}
             />
         </SafeAreaView>
     );

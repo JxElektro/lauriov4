@@ -17,7 +17,12 @@ export default function EmailReplyMission({ mission, userMission, onComplete }: 
     const [feedback, setFeedback] = useState<any>(null);
 
     // Get initial email from config
-    const initialEmail = mission.config.initial_state.mail[0];
+    const initialEmail = mission.config.initial_state.mail?.[0] || {
+        id: 'default',
+        from: 'system',
+        subject: 'No Subject',
+        body: 'No content'
+    };
 
     const handleSubmit = async () => {
         if (!replyBody.trim()) return;

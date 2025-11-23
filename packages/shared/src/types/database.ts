@@ -12,6 +12,7 @@ export interface Profile {
     avatar_url?: string;
     level: UserLevel;
     xp: number;
+    coins: number;
     energy: number;
     current_streak: number;
     communication_style?: CommunicationStyle;
@@ -34,7 +35,7 @@ export interface MissionConfig {
         id: string;
         instruction: string;
         trigger: Record<string, any>;
-        rubric: Record<string, any>;
+        rubric: string;
     }>;
 }
 
@@ -46,6 +47,7 @@ export interface Mission {
     difficulty: MissionDifficulty;
     config: MissionConfig;
     xp_reward: number;
+    coin_reward: number;
     energy_cost: number;
     order_index: number;
     is_active: boolean;
