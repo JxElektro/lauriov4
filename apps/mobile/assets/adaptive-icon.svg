@@ -1,0 +1,23 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="adaptiveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563EB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7C3AED;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="512" cy="512" r="512" fill="url(#adaptiveGrad)"/>
+  
+  <!-- Building icon centered -->
+  <g transform="translate(312, 312)">
+    <rect x="0" y="0" width="400" height="400" fill="white" opacity="0.95" rx="30"/>
+    <rect x="50" y="60" width="80" height="80" fill="#2563EB" rx="10"/>
+    <rect x="160" y="60" width="80" height="80" fill="#2563EB" rx="10"/>
+    <rect x="270" y="60" width="80" height="80" fill="#2563EB" rx="10"/>
+    <rect x="50" y="170" width="80" height="80" fill="#2563EB" rx="10"/>
+    <rect x="160" y="170" width="80" height="80" fill="#2563EB" rx="10"/>
+    <rect x="270" y="170" width="80" height="80" fill="#2563EB" rx="10"/>
+    <rect x="140" y="280" width="120" height="120" fill="#7C3AED" rx="10"/>
+  </g>
+</svg>

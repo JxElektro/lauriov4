@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="200px" height="200px" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>NotFound</title>
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <circle fill="#8287FF" cx="100" cy="100" r="80"></circle>
+        <text font-family="Arial-BoldMT, Arial" font-size="72" font-weight="bold" fill="#FFFFFF">
+            <tspan x="72" y="122">?</tspan>
+        </text>
+        <path d="M165,100 C165,135.899 135.899,165 100,165 C64.101,165 35,135.899 35,100 C35,64.101 64.101,35 100,35 C135.899,35 165,64.101 165,100 Z" stroke="#FFFFFF" stroke-width="4"></path>
+        <path d="M120,80 C120,91.046 111.046,100 100,100 C88.954,100 80,91.046 80,80 C80,68.954 88.954,60 100,60 C111.046,60 120,68.954 120,80 Z" stroke="#FFFFFF" stroke-width="3" fill="#FFFFFF"></path>
+        <path d="M100,170 L100,140" stroke="#FFFFFF" stroke-width="4"></path>
+        <path d="M120,140 L80,140" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+    </g>
+</svg> 
