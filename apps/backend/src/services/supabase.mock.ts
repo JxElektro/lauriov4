@@ -3,7 +3,7 @@
  * In-memory database for development without Supabase
  */
 
-import type { Profile, Mission, UserMission, AiEvaluation } from '@laurio/shared';
+import type { Profile, Mission, UserMission, AiEvaluation, MissionConfig } from '@laurio/shared';
 
 // In-memory storage
 const mockData = {
@@ -16,39 +16,37 @@ const mockData = {
 // Initialize with sample data
 function initializeMockData() {
     // Sample mission
+    const missionConfig: MissionConfig = {
+        initial_state: {
+            mail: [
+                {
+                    id: 'm1',
+                    from: 'jefe@laurio.corp',
+                    subject: 'Bienvenido a Laurio Corp',
+                    body: 'Hola, bienvenido al equipo. Tendremos una reunión de orientación mañana a las 10:00 AM. Por favor confirma tu asistencia. Saludos, Director de RRHH',
+                },
+            ],
+        },
+        steps: [
+            {
+                id: 'step_1',
+                instruction: 'Responde al correo confirmando tu asistencia de manera profesional',
+                trigger: {
+                    type: 'email_reply',
+                    expectedRecipient: 'jefe@laurio.corp',
+                },
+                rubric: 'Evalúa: 1) Saludo formal apropiado, 2) Confirmación clara de asistencia, 3) Mención de hora específica, 4) Cierre profesional, 5) Ortografía y gramática correctas',
+            },
+        ],
+    };
+
     const mission: Mission = {
         id: 'mission_001',
         title: 'Primer día: Responder correo de bienvenida',
         description: 'Tu jefe te ha enviado un correo de bienvenida a la empresa. Debes responder de manera profesional confirmando tu asistencia a la reunión de orientación.',
         role_level: 'intern',
         difficulty: 'easy',
-        config: {
-            initial_state: {
-                mail: [
-                    {
-                        mail: [
-                            {
-                                id: 'm1',
-                                from: 'jefe@laurio.corp',
-                                subject: 'Bienvenido a Laurio Corp',
-                                body: 'Hola, bienvenido al equipo. Tendremos una reunión de orientación mañana a las 10:00 AM. Por favor confirma tu asistencia. Saludos, Director de RRHH',
-                            },
-                        ] as Array<{ id: string; from: string; subject: string; body: string }>,
-                    },
-                ],
-            },
-            steps: [
-                {
-                    id: 'step_1',
-                    instruction: 'Responde al correo confirmando tu asistencia de manera profesional',
-                    trigger: {
-                        type: 'email_reply',
-                        expectedRecipient: 'jefe@laurio.corp',
-                    },
-                    rubric: 'Evalúa: 1) Saludo formal apropiado, 2) Confirmación clara de asistencia, 3) Mención de hora específica, 4) Cierre profesional, 5) Ortografía y gramática correctas',
-                },
-            ],
-        },
+        config: missionConfig,
         xp_reward: 100,
         energy_cost: 10,
         order_index: 1,
